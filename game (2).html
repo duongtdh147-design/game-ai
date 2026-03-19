@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>AI Story Game MAX</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      width: 400px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px;
+      margin-top: 10px;
+      width: 100%;
+      border-radius: 8px;
+      border: none;
+      background: #667eea;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    #story {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .bar {
+      height: 15px;
+      background: #ddd;
+      border-radius: 10px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .hp {
+      height: 100%;
+      width: 100%;
+      background: green;
+      transition: 0.3s;
+    }
+
+    #status {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>🎮 AI Story Game MAX</h2>
+
+<textarea id="input" placeholder="Nhập bối cảnh..." rows="3"></textarea>
+
+<button onclick="startGame()">Bắt đầu</button>
+
+<div id="status"></div>
+
+<div class="bar">
+  <div id="hp" class="hp"></div>
+</div>
+
+<div id="story"></div>
+<div id="choices"></div>
+
+</div>
+
+<audio id="winSound" src="https://www.soundjay.com/buttons/sounds/button-4.mp3"></audio>
+<audio id="loseSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+
+let score = 0;
+let lives = 3;
+let hp = 100;
+
+let stories = [
+  {
+    text: "⚡ Mất điện toàn trạm!",
+    A: "Kiểm tra máy cắt",
+    B: "Báo điều độ",
+    C: "Đóng lại ngay"
+  },
+  {
+    text: "🔥 Cháy tủ điều khiển!",
+    A: "Cắt điện ngay",
+    B: "Kiểm tra lại",
+    C: "Bỏ qua"
+  },
+  {
+    text: "⚠️ Bảo vệ tác động!",
+    A: "Reset bảo vệ",
+    B: "Kiểm tra nguyên nhân",
+    C: "Đóng lại luôn"
+  }
+];
+
+function updateStatus() {
+  document.getElementById("status").innerText =
+    "🏆 " + score + " | ❤️ " + lives;
+
+  let bar = document.getElementById("hp");
+  bar.style.width = hp + "%";
+
+  if (hp > 60) bar.style.background = "green";
+  else if (hp > 30) bar.style.background = "orange";
+  else bar.style.background = "red";
+}
+
+function startGame() {
+  let random = Math.floor(Math.random() * stories.length);
+  let s = stories[random];
+
+  document.getElementById("story").innerText = s.text;
+
+  document.getElementById("choices").innerHTML = `
+    <button onclick="choose('${s.A}')">A: ${s.A}</button>
+    <button onclick="choose('${s.B}')">B: ${s.B}</button>
+    <button onclick="choose('${s.C}')">C: ${s.C}</button>
+  `;
+
+  updateStatus();
+}
+
+function choose(choice) {
+
+  if (
+    choice.includes("Kiểm tra") ||
+    choice.includes("Báo") ||
+    choice.includes("Cắt điện")
+  ) {
+    score++;
+    document.getElementById("winSound").play();
+    document.getElementById("story").innerText = "✅ Đúng!";
+  } else {
+    lives--;
+    hp -= (20 + score * 2);
+    document.getElementById("loseSound").play();
+    document.body.style.transform = "translateX(10px)";
+    setTimeout(()=>document.body.style.transform="translateX(0)",100);
+    document.getElementById("story").innerText = "❌ Sai!";
+  }
+
+  if (lives <= 0 || hp <= 0) {
+    document.getElementById("story").innerText =
+      "💀 GAME OVER | Điểm: " + score;
+
+    document.getElementById("choices").innerHTML =
+      `<button onclick="restart()">🔄 Chơi lại</button>`;
+    return;
+  }
+
+  document.getElementById("choices").innerHTML =
+    `<button onclick="startGame()">➡️ Tiếp</button>`;
+
+  updateStatus();
+}
+
+function restart() {
+  score = 0;
+  lives = 3;
+  hp = 100;
+  startGame();
+}
+
+</script>
+
+</body>
+</html>
